@@ -47,6 +47,22 @@ final Map<int, int> _order = {
 
 String azLower(String s) => s.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase();
 
+const _plain = {
+  'ə': 'e', 'ı': 'i', 'ş': 's', 'ç': 'c', 'ğ': 'g', 'ö': 'o', 'ü': 'u',
+  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'á': 'a', 'à': 'a', 'â': 'a', 'ä': 'a',
+  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ó': 'o', 'ò': 'o', 'ô': 'o', 'ú': 'u', 'ù': 'u', 'û': 'u', 'ñ': 'n',
+};
+final _plainRe = RegExp('[${_plain.keys.join()}]');
+
+String searchKey(String s) => azLower(s).replaceAllMapped(_plainRe, (m) => _plain[m[0]]!);
+
+List<String> searchWords(String q) => searchKey(q).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+
+bool matchesWords(Guest g, List<String> words) {
+  final text = searchKey('${g.name} ${g.place}');
+  return words.every(text.contains);
+}
+
 int azCompare(String a, String b) {
   final x = azLower(a.trim()), y = azLower(b.trim());
   final n = x.length < y.length ? x.length : y.length;

@@ -204,6 +204,33 @@ class _GroupRow extends StatelessWidget {
   }
 }
 
+class CircleButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final double turns;
+  const CircleButton({super.key, required this.icon, required this.label, required this.onTap, this.turns = 0});
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Pressable(
+          onTap: onTap,
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: C.fill.of(context), shape: BoxShape.circle),
+            child: AnimatedRotation(
+              turns: turns,
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              child: Icon(icon, size: 19, color: C.text.of(context)),
+            ),
+          ),
+        ),
+      );
+}
+
 class SectionHeader extends StatelessWidget {
   final String left;
   final String? right;
@@ -369,8 +396,9 @@ class Avatar extends StatelessWidget {
 class GuestTile extends StatelessWidget {
   final Guest g;
   final bool showPlace;
+  final String? mourn;
   final VoidCallback onTap;
-  const GuestTile(this.g, {super.key, this.showPlace = true, required this.onTap});
+  const GuestTile(this.g, {super.key, this.showPlace = true, this.mourn, required this.onTap});
   @override
   Widget build(BuildContext context) => CupertinoListTile(
         onTap: onTap,
@@ -380,10 +408,19 @@ class GuestTile extends StatelessWidget {
         leading: Avatar(g.name),
         leadingSize: 36,
         title: Text(g.name, style: TextStyle(fontSize: 17, color: C.text.of(context))),
-        subtitle: Text(
-          '${showPlace && g.place.isNotEmpty ? '${g.place} · ' : ''}${fmtDateTime(g.time)}',
-          style: TextStyle(fontSize: 14, color: C.text2.of(context)),
-        ),
+        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (mourn != null)
+            Text('Yas: $mourn',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.text.of(context))),
+          Text(
+            '${showPlace && g.place.isNotEmpty ? '${g.place} · ' : ''}${fmtDateTime(g.time)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 14, color: C.text2.of(context)),
+          ),
+        ]),
         trailing: Text(money(g.amount),
             style: TextStyle(
                 fontSize: 17, fontWeight: FontWeight.w600, color: C.text.of(context), fontFeatures: tabular)),

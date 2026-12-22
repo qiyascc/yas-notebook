@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'detail.dart';
 import 'format.dart';
 import 'models.dart';
+import 'search.dart';
 import 'settings.dart';
 import 'sheets.dart';
 import 'store.dart';
@@ -38,7 +39,19 @@ class HomePage extends StatelessWidget {
           child: Stack(children: [
             CustomScrollView(slivers: [
               CupertinoSliverNavigationBar(
-                largeTitle: const Text('Yaslar'),
+                largeTitle: Row(children: [
+                  const Expanded(child: Text('Yaslar')),
+                  if (list.isNotEmpty)
+                    CircleButton(
+                      icon: CupertinoIcons.search,
+                      label: 'Bütün yaslarda axtar',
+                      onTap: () =>
+                          Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SearchPage())),
+                    ),
+                  const SizedBox(width: 16),
+                ]),
+                middle: const Text('Yaslar'),
+                alwaysShowMiddle: false,
                 border: null,
                 trailing: CupertinoButton(
                   padding: EdgeInsets.zero,

@@ -12,14 +12,15 @@ import 'ui.dart';
 
 class DetailPage extends StatefulWidget {
   final String id;
-  const DetailPage({super.key, required this.id});
+  final String query;
+  const DetailPage({super.key, required this.id, this.query = ''});
   @override
   State<DetailPage> createState() => _DetailPageState();
 }
 
 class _DetailPageState extends State<DetailPage> {
-  final _search = TextEditingController();
-  String _q = '';
+  late final _search = TextEditingController(text: widget.query);
+  late String _q = widget.query;
 
   @override
   void dispose() {
@@ -101,10 +102,8 @@ class _DetailPageState extends State<DetailPage> {
         final m = store.find(widget.id);
         if (m == null) return const CupertinoPageScaffold(child: SizedBox());
         final d = m.death;
-        final q = azLower(_q.trim());
-        final items = q.isEmpty
-            ? m.guests
-            : m.guests.where((g) => azLower(g.name).contains(q) || azLower(g.place).contains(q)).toList();
+        final q = searchWords(_q);
+        final items = q.isEmpty ? m.guests : m.guests.where((g) => matchesWords(g, q)).toList();
         final sorted = sortGuests(items, store.sort);
 
         return CupertinoPageScaffold(
@@ -115,12 +114,17 @@ class _DetailPageState extends State<DetailPage> {
                 CupertinoSliverNavigationBar(
                   largeTitle: Row(children: [
                     Expanded(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    _InfoToggle(open: store.infoOpen, onTap: _toggleInfo),
+                    CircleButton(
+                      icon: CupertinoIcons.chevron_up,
+                      turns: store.infoOpen ? 0 : 0.5,
+                      label: store.infoOpen ? 'Məlumatı bağla' : 'Məlumatı aç',
+                      onTap: _toggleInfo,
+                    ),
                     const SizedBox(width: 16),
                   ]),
                   middle: Text(m.name),
                   alwaysShowMiddle: false,
-                  previousPageTitle: 'Yaslar',
+                  previousPageTitle: widget.query.isEmpty ? 'Yaslar' : 'Axtarış',
                   border: null,
                   trailing: CupertinoButton(
                     padding: EdgeInsets.zero,
@@ -243,31 +247,6 @@ class _DetailPageState extends State<DetailPage> {
       hint,
     ];
   }
-}
-
-class _InfoToggle extends StatelessWidget {
-  final bool open;
-  final VoidCallback onTap;
-  const _InfoToggle({required this.open, required this.onTap});
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: open ? 'Məlumatı bağla' : 'Məlumatı aç',
-        child: Pressable(
-          onTap: onTap,
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(color: C.fill.of(context), shape: BoxShape.circle),
-            child: AnimatedRotation(
-              turns: open ? 0 : 0.5,
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOutCubic,
-              child: Icon(CupertinoIcons.chevron_up, size: 19, color: C.text.of(context)),
-            ),
-          ),
-        ),
-      );
 }
 
 class _Hero extends StatelessWidget {

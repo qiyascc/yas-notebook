@@ -100,6 +100,39 @@ void main() {
     expect(find.text('ÜMUMİ YAZILAN'), findsOneWidget);
   });
 
+  testWidgets('Ümumi axtarış adamın gəldiyi bütün yasları göstərir', (t) async {
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3;
+    store.infoOpen = true;
+    store.sort = 'time-desc';
+    Guest g(String id, String name) => Guest(id: id, name: name, place: 'Quba', amount: 10, time: 5);
+    store.mourns = [
+      Mourn(id: 'a', name: 'Birinci', deathDate: '2026-12-14', createdAt: 1, guests: [g('1', 'Sadıqov Vüqar'), g('2', 'Əli Kərimov')]),
+      Mourn(id: 'b', name: 'İkinci', deathDate: '2026-11-02', createdAt: 2, guests: [g('3', 'Vüqar Sadıqov')]),
+    ];
+    await t.pumpWidget(const YasApp());
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(CupertinoIcons.search));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(CupertinoSearchTextField), 'vuqar sadiqov');
+    await t.pumpAndSettle();
+    expect(find.text('Yas: Birinci'), findsOneWidget);
+    expect(find.text('Yas: İkinci'), findsOneWidget);
+    expect(find.text('Əli Kərimov'), findsNothing);
+    expect(find.textContaining('2 qeyd · 2 yas'), findsOneWidget);
+
+    await t.tap(find.text('Yas: Birinci'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Tapıldı: 1 nəfər'), findsOneWidget);
+    expect(find.text('Sadıqov Vüqar'), findsWidgets);
+
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(CupertinoSearchTextField), 'yoxdur');
+    await t.pumpAndSettle();
+    expect(find.textContaining('nəticə yoxdur'), findsOneWidget);
+  });
+
   test('İxrac faylı .qiyascc və geri oxunur', () {
     final m = Mourn(id: 'a', name: 'Test', deathDate: '2026-12-14', createdAt: 1, guests: [
       Guest(id: 'g', name: 'Əli', place: 'Quba', amount: 50, time: 5),
