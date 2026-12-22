@@ -33,6 +33,19 @@ void main() {
     l.sort(azCompare);
     expect(l, ['Çingiz', 'Elçin', 'Əli', 'Həsən', 'Xəyal', 'Ilham', 'İlqar', 'Kamal', 'Qəzənfər', 'Oqtay', 'Ömər', 'Səbinə', 'Şahin', 'Zakir']);
   });
+  test('Axtarış ş/s, ç/c, ə/e, ü/u, ö/o, ğ/g, ı/i fərqinə baxmır', () {
+    bool hit(String name, String q) =>
+        matchesWords(Guest(id: '1', name: name, place: 'Şəki', amount: 1, time: 1), searchWords(q));
+    for (final q in ['Elçin', 'elcin', 'ELCIN', 'ELÇİN', 'elç', 'seki elcin', 'məmmədov elcin', 'Memmedov']) {
+      expect(hit('Elçin Məmmədov', q), true, reason: q);
+      expect(hit('Elcin Memmedov', q), true, reason: q);
+    }
+    expect(hit('Gülşən Öztürk', 'gulsen ozturk'), true);
+    expect(hit('Ağasıf Çıraqov', 'agasif ciraqov'), true);
+    expect(hit('İlqar Işıqov', 'ilqar isiqov'), true);
+    expect(hit('Hélène Lefèvre', 'helene lefevre'), true);
+    expect(hit('Elçin Məmmədov', 'elxan'), false);
+  });
   test('Pul formatı', () {
     expect(money(1250), '1 250 ₼');
     expect(money(50.5), '50,50 ₼');

@@ -155,14 +155,14 @@ class _GuestFormState extends State<_GuestForm> {
   }
 
   List<String> get _suggestions {
-    final q = azLower(_place.text.trim());
+    final typed = azLower(_place.text.trim());
+    final q = searchKey(typed);
     final list = _places.where((p) {
-      final l = azLower(p);
-      return l != q && (q.isEmpty || l.contains(q));
+      return azLower(p) != typed && searchKey(p).contains(q);
     }).toList();
     if (q.isNotEmpty) {
       list.sort((a, b) {
-        final sa = azLower(a).startsWith(q) ? 0 : 1, sb = azLower(b).startsWith(q) ? 0 : 1;
+        final sa = searchKey(a).startsWith(q) ? 0 : 1, sb = searchKey(b).startsWith(q) ? 0 : 1;
         return sa != sb ? sa - sb : azCompare(a, b);
       });
     }
