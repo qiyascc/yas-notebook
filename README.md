@@ -6,19 +6,21 @@ Yasa gələnləri və yazılan pulu qeyd etmək üçün Android tətbiqi. Kağı
   <img src="screenshots/1-yaslar.png" width="200" alt="Yaslar">
   <img src="screenshots/2-yas.png" width="200" alt="Yasın səhifəsi">
   <img src="screenshots/3-siyahi.png" width="200" alt="Gələnlərin siyahısı">
-  <img src="screenshots/4-qaranliq.png" width="200" alt="Qaranlıq rejim">
+  <img src="screenshots/4-axtaris.png" width="200" alt="Ümumi axtarış">
+  <img src="screenshots/5-qaranliq.png" width="200" alt="Qaranlıq rejim">
 </p>
 
 PDF çıxarışı belə görünür:
 
-<img src="screenshots/5-pdf.png" width="420" alt="PDF çıxarışı">
+<img src="screenshots/6-pdf.png" width="420" alt="PDF çıxarışı">
 
 ## Nə edir
 
 - Hər yas üçün ayrı siyahı: kim gəlib, haradan gəlib, nə qədər yazıb
 - Yazılan pulun cəmi həmişə yuxarıda görünür
 - Üçü, yeddisi və qırxı vəfat tarixindən özü hesablanır, vəfat günü 1-ci gün sayılır
-- Ada və kəndə görə axtarış, ada, kəndə, məbləğə və gəlmə vaxtına görə sıralama
+- Ümumi axtarış: adı yazırsan, həmin adamın hansı yaslara gəldiyi görünür. `vuqar` yazsan da Vüqar tapılır
+- Ada, kəndə, məbləğə və gəlmə vaxtına görə sıralama
 - Siyahını PDF kimi çıxarmaq olur
 - İxrac və idxal `.qiyascc` faylı ilə
 - Açıq və qaranlıq rejim
