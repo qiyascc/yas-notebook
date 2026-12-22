@@ -1,0 +1,17 @@
+# Qiyas CC
+
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+.idea/
+.vscode/
+*.iml
+*.log
+*.apk
+*.jks
+*.keystore
+key.properties
+.DS_Store
