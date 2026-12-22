@@ -12,6 +12,7 @@ class Store extends ChangeNotifier {
   List<Mourn> mourns = [];
   int? lastExport;
   String sort = 'time-desc';
+  bool infoOpen = true;
 
   final themeMode = ValueNotifier<String>('system');
 
@@ -34,8 +35,7 @@ class Store extends ChangeNotifier {
           _fromJson(jsonDecode(await f.readAsString()));
           return;
         }
-      } catch (_) {
-      }
+      } catch (_) {}
     }
   }
 
@@ -49,6 +49,7 @@ class Store extends ChangeNotifier {
     if (s is Map) {
       lastExport = s['lastExport'] is num ? (s['lastExport'] as num).toInt() : null;
       if (s['sort'] is String) sort = s['sort'];
+      if (s['infoOpen'] is bool) infoOpen = s['infoOpen'];
       if (const ['system', 'light', 'dark'].contains(s['theme'])) themeMode.value = s['theme'];
     }
   }
@@ -57,7 +58,7 @@ class Store extends ChangeNotifier {
         'app': 'yas-defteri',
         'version': 1,
         'mourns': mourns.map((m) => m.toJson()).toList(),
-        'settings': {'lastExport': lastExport, 'sort': sort, 'theme': themeMode.value},
+        'settings': {'lastExport': lastExport, 'sort': sort, 'infoOpen': infoOpen, 'theme': themeMode.value},
       };
 
   void changed() {

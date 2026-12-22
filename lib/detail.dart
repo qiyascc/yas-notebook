@@ -30,6 +30,11 @@ class _DetailPageState extends State<DetailPage> {
   void _openPdf(Mourn m) =>
       Navigator.of(context).push(CupertinoPageRoute(builder: (_) => PdfPage(mournId: m.id)));
 
+  void _toggleInfo() {
+    store.infoOpen = !store.infoOpen;
+    store.changed();
+  }
+
   Future<void> _menu(Mourn m) async {
     final act = await showCupertinoModalPopup<String>(
       context: context,
@@ -89,6 +94,7 @@ class _DetailPageState extends State<DetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
@@ -107,7 +113,13 @@ class _DetailPageState extends State<DetailPage> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 CupertinoSliverNavigationBar(
-                  largeTitle: Text(m.name),
+                  largeTitle: Row(children: [
+                    Expanded(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    _InfoToggle(open: store.infoOpen, onTap: _toggleInfo),
+                    const SizedBox(width: 16),
+                  ]),
+                  middle: Text(m.name),
+                  alwaysShowMiddle: false,
                   previousPageTitle: 'Yaslar',
                   border: null,
                   trailing: CupertinoButton(
@@ -123,14 +135,23 @@ class _DetailPageState extends State<DetailPage> {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.paddingOf(context).bottom + 110),
                   sliver: SliverList.list(children: [
-                    Text('Vəfat: ${fmtDate(d)}, ${weekdays[d.weekday]}',
-                        style: TextStyle(fontSize: 15, color: C.text2.of(context))),
-                    const SizedBox(height: 12),
-                    _Hero(m),
-                    const SectionHeader('Xüsusi günlər'),
-                    DayChips(death: d, onCard: false),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: store.infoOpen
+                          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                              Text('Vəfat: ${fmtDate(d)}, ${weekdays[d.weekday]}',
+                                  style: TextStyle(fontSize: 15, color: C.text2.of(context))),
+                              const SizedBox(height: 12),
+                              _Hero(m),
+                              const SectionHeader('Xüsusi günlər'),
+                              DayChips(death: d, onCard: false),
+                              if (m.guests.isNotEmpty) const SectionHeader('Gələnlər'),
+                            ])
+                          : const SizedBox(width: double.infinity, height: 6),
+                    ),
                     if (m.guests.isNotEmpty) ...[
-                      const SectionHeader('Gələnlər'),
                       Row(children: [
                         Expanded(
                           child: CupertinoSearchTextField(
@@ -155,7 +176,7 @@ class _DetailPageState extends State<DetailPage> {
                 ),
               ],
             ),
-            Fab(label: 'Gələn əlavə et', onTap: () => showGuestSheet(context, m)),
+            if (!keyboard) Fab(label: 'Gələn əlavə et', onTap: () => showGuestSheet(context, m)),
           ]),
         );
       },
@@ -222,6 +243,31 @@ class _DetailPageState extends State<DetailPage> {
       hint,
     ];
   }
+}
+
+class _InfoToggle extends StatelessWidget {
+  final bool open;
+  final VoidCallback onTap;
+  const _InfoToggle({required this.open, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: open ? 'Məlumatı bağla' : 'Məlumatı aç',
+        child: Pressable(
+          onTap: onTap,
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: C.fill.of(context), shape: BoxShape.circle),
+            child: AnimatedRotation(
+              turns: open ? 0 : 0.5,
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              child: Icon(CupertinoIcons.chevron_up, size: 19, color: C.text.of(context)),
+            ),
+          ),
+        ),
+      );
 }
 
 class _Hero extends StatelessWidget {

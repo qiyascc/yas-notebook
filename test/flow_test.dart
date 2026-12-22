@@ -64,6 +64,42 @@ void main() {
     expect(CupertinoTheme.brightnessOf(t.element(find.text('Əli Məmmədov'))), Brightness.light);
   });
 
+  testWidgets('Məlumat paneli bağlanır, klavye açılanda düymə gizlənir', (t) async {
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3;
+    store.infoOpen = true;
+    store.mourns = [
+      Mourn(id: 'p', name: 'Panel', deathDate: '2026-12-14', createdAt: 1, guests: [
+        Guest(id: 'g', name: 'Əli', place: 'Quba', amount: 50, time: 5),
+      ]),
+    ];
+    await t.pumpWidget(const YasApp());
+    await t.pumpAndSettle();
+    await t.tap(find.text('Panel'));
+    await t.pumpAndSettle();
+    final search = find.byType(CupertinoSearchTextField);
+    final before = t.getTopLeft(search).dy;
+    expect(find.text('ÜMUMİ YAZILAN'), findsOneWidget);
+
+    await t.tap(find.byIcon(CupertinoIcons.chevron_up));
+    await t.pumpAndSettle();
+    expect(find.text('ÜMUMİ YAZILAN'), findsNothing);
+    expect(t.getTopLeft(search).dy, lessThan(before - 200));
+    expect(store.toJson()['settings']['infoOpen'], false);
+
+    expect(find.text('Gələn əlavə et'), findsOneWidget);
+    t.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await t.pumpAndSettle();
+    expect(find.text('Gələn əlavə et'), findsNothing);
+    t.view.viewInsets = FakeViewPadding.zero;
+    await t.pumpAndSettle();
+    expect(find.text('Gələn əlavə et'), findsOneWidget);
+
+    await t.tap(find.byIcon(CupertinoIcons.chevron_up));
+    await t.pumpAndSettle();
+    expect(find.text('ÜMUMİ YAZILAN'), findsOneWidget);
+  });
+
   test('İxrac faylı .qiyascc və geri oxunur', () {
     final m = Mourn(id: 'a', name: 'Test', deathDate: '2026-12-14', createdAt: 1, guests: [
       Guest(id: 'g', name: 'Əli', place: 'Quba', amount: 50, time: 5),
